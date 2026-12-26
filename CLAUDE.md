@@ -9,7 +9,7 @@ Sistema pessoal de viagens. A especificação está em `docs/ESPECIFICACAO.md`; 
 - Uma fase por vez. Ao fim de cada uma: rodar os testes, dizer como verificar e esperar o ok da pessoa.
 - A pessoa não é necessariamente programadora: explicar passo a passo o que ela precisar fazer.
 - Não implementar itens de "Fora do escopo inicial". Publicar na Vercel só com pedido dela.
-- **Situação:** Fase 1 implementada, aguardando verificação no projeto real.
+- **Situação:** Fase 1 implementada e migração aplicada no projeto real; falta publicar na Vercel e a pessoa verificar.
 
 ## Comandos
 
@@ -36,6 +36,7 @@ Na nuvem do Claude Code, inicie o Docker com `dockerd` e baixe as imagens pelo D
   estrangeiras compostas com `user_id`. Incluir a tabela em `tests/db/rls.test.ts`.
 - Em tabelas de ligação, `user_id` entra na chave primária; sem isso a API não reconhece a relação.
 - Migração já aplicada no projeto real não se edita: criar outra.
+  Aplicar pelo conector do Supabase e dar ao arquivo a mesma versão que ele registrar.
 - Só a chave pública (`sb_publishable_`) entra no app. Nunca a secreta.
 - Exclusão sempre por `ConfirmDelete`, listando o que será apagado. Atualizar o texto da viagem a cada fase.
 
