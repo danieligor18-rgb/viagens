@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { isValidDate } from "./dates";
 import { parseBRL } from "./money";
+import { normalize } from "./text";
 
 export const PURPOSES = {
   lazer: "Lazer",
@@ -57,12 +58,6 @@ export const nameSchema = z
   .trim()
   .min(1, "Informe o nome.")
   .max(100, "Use até 100 caracteres.");
-
-const normalize = (text: string) =>
-  text
-    .normalize("NFD")
-    .replace(/\p{Diacritic}/gu, "")
-    .toLowerCase();
 
 type Filterable = {
   name: string;

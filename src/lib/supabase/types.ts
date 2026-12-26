@@ -5,7 +5,47 @@ export type Database = {
   
   "public": {
           Tables: {
-            "profiles": {
+            "activities": {
+                  Row: {
+                    "created_at": string,"date": string,"id": string,"link": string,"location": string,"notes": string,"reservation_code": string,"status": string,"time": string | null,"timezone": string,"title": string,"trip_id": string,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"date": string,"id"?: string,"link"?: string,"location"?: string,"notes"?: string,"reservation_code"?: string,"status": string,"time"?: string | null,"timezone": string,"title": string,"trip_id": string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"date"?: string,"id"?: string,"link"?: string,"location"?: string,"notes"?: string,"reservation_code"?: string,"status"?: string,"time"?: string | null,"timezone"?: string,"title"?: string,"trip_id"?: string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "activities_trip_id_user_id_fkey"
+      columns: ["trip_id","user_id"]
+isOneToOne: false
+      referencedRelation: "trips"
+      referencedColumns: ["id","user_id"]
+    }
+                  ]
+                },"lodgings": {
+                  Row: {
+                    "address": string,"check_in_at": string,"check_out_at": string,"contact": string,"created_at": string,"free_cancel_until": string | null,"id": string,"name": string,"notes": string,"reservation_code": string,"status": string,"timezone": string,"trip_id": string,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "address"?: string,"check_in_at": string,"check_out_at": string,"contact"?: string,"created_at"?: string,"free_cancel_until"?: string | null,"id"?: string,"name": string,"notes"?: string,"reservation_code"?: string,"status": string,"timezone": string,"trip_id": string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Update: {
+                    "address"?: string,"check_in_at"?: string,"check_out_at"?: string,"contact"?: string,"created_at"?: string,"free_cancel_until"?: string | null,"id"?: string,"name"?: string,"notes"?: string,"reservation_code"?: string,"status"?: string,"timezone"?: string,"trip_id"?: string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "lodgings_trip_id_user_id_fkey"
+      columns: ["trip_id","user_id"]
+isOneToOne: false
+      referencedRelation: "trips"
+      referencedColumns: ["id","user_id"]
+    }
+                  ]
+                },"profiles": {
                   Row: {
                     "created_at": string,"name": string,"updated_at": string,"user_id": string
                   }
@@ -18,6 +58,26 @@ export type Database = {
                   }
                   Relationships: [
                     
+                  ]
+                },"transports": {
+                  Row: {
+                    "arrival_at": string,"arrival_tz": string,"baggage": string,"company": string,"created_at": string,"departure_at": string,"departure_tz": string,"destination": string,"id": string,"locator": string,"notes": string,"number": string,"origin": string,"seat": string,"status": string,"trip_id": string,"type": string,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "arrival_at": string,"arrival_tz": string,"baggage"?: string,"company"?: string,"created_at"?: string,"departure_at": string,"departure_tz": string,"destination": string,"id"?: string,"locator"?: string,"notes"?: string,"number"?: string,"origin": string,"seat"?: string,"status": string,"trip_id": string,"type": string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Update: {
+                    "arrival_at"?: string,"arrival_tz"?: string,"baggage"?: string,"company"?: string,"created_at"?: string,"departure_at"?: string,"departure_tz"?: string,"destination"?: string,"id"?: string,"locator"?: string,"notes"?: string,"number"?: string,"origin"?: string,"seat"?: string,"status"?: string,"trip_id"?: string,"type"?: string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "transports_trip_id_user_id_fkey"
+      columns: ["trip_id","user_id"]
+isOneToOne: false
+      referencedRelation: "trips"
+      referencedColumns: ["id","user_id"]
+    }
                   ]
                 },"travelers": {
                   Row: {

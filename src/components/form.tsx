@@ -1,7 +1,7 @@
 "use client";
 
 import { unstable_rethrow } from "next/navigation";
-import { createContext, useActionState, useContext, startTransition } from "react";
+import { createContext, startTransition, useActionState, useContext, useEffect, useRef } from "react";
 import { SAVE_ERROR, type FormState } from "@/lib/form";
 
 const FormContext = createContext<{ state: FormState; pending: boolean }>({ state: {}, pending: false });
@@ -32,9 +32,16 @@ export function ActionForm({
     {},
   );
 
+  // Em formulários longos, leva ao primeiro campo com erro.
+  const formRef = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    if (state.fields) formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+  }, [state]);
+
   return (
     <FormContext value={{ state, pending }}>
       <form
+        ref={formRef}
         noValidate
         className={className}
         onSubmit={(event) => {
@@ -73,9 +80,9 @@ export function SubmitButton({
   );
 }
 
-type FieldProps = { label: string; name: string; hint?: string };
+export type FieldProps = { label: string; name: string; hint?: string };
 
-function useField({ name, hint }: FieldProps) {
+export function useField({ name, hint }: FieldProps) {
   const error = useContext(FormContext).state.fields?.[name];
   const describedBy = [hint && `${name}-dica`, error && `${name}-erro`].filter(Boolean).join(" ");
   return {
@@ -90,7 +97,7 @@ function useField({ name, hint }: FieldProps) {
   };
 }
 
-function Wrapper({ label, name, hint, error, children }: FieldProps & { error?: string; children: React.ReactNode }) {
+export function FieldWrapper({ label, name, hint, error, children }: FieldProps & { error?: string; children: React.ReactNode }) {
   return (
     <div className="min-w-0 space-y-1.5">
       <label htmlFor={name} className="block font-medium">
@@ -114,18 +121,18 @@ function Wrapper({ label, name, hint, error, children }: FieldProps & { error?: 
 export function Input({ label, hint, ...props }: FieldProps & React.ComponentProps<"input">) {
   const field = useField({ label, hint, name: props.name });
   return (
-    <Wrapper label={label} hint={hint} name={props.name} error={field.error}>
+    <FieldWrapper label={label} hint={hint} name={props.name} error={field.error}>
       <input {...props} {...field.props} />
-    </Wrapper>
+    </FieldWrapper>
   );
 }
 
 export function Textarea({ label, hint, ...props }: FieldProps & React.ComponentProps<"textarea">) {
   const field = useField({ label, hint, name: props.name });
   return (
-    <Wrapper label={label} hint={hint} name={props.name} error={field.error}>
+    <FieldWrapper label={label} hint={hint} name={props.name} error={field.error}>
       <textarea rows={4} {...props} {...field.props} />
-    </Wrapper>
+    </FieldWrapper>
   );
 }
 
@@ -137,7 +144,7 @@ export function Select({
 }: FieldProps & { options: Record<string, string> } & React.ComponentProps<"select">) {
   const field = useField({ label, hint, name: props.name });
   return (
-    <Wrapper label={label} hint={hint} name={props.name} error={field.error}>
+    <FieldWrapper label={label} hint={hint} name={props.name} error={field.error}>
       <select {...props} {...field.props}>
         {Object.entries(options).map(([value, text]) => (
           <option key={value} value={value}>
@@ -145,6 +152,6 @@ export function Select({
           </option>
         ))}
       </select>
-    </Wrapper>
+    </FieldWrapper>
   );
 }
