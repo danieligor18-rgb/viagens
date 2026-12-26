@@ -1,0 +1,64 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light dark;
+}
+:root[data-theme="claro"] {
+  color-scheme: light;
+}
+:root[data-theme="escuro"] {
+  color-scheme: dark;
+}
+
+@theme {
+  --font-sans: ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif;
+  --color-page: light-dark(#f3f6f5, #0e1615);
+  --color-surface: light-dark(#ffffff, #172321);
+  --color-line: light-dark(#d5dedb, #2c3b38);
+  --color-control: light-dark(#7f8f8a, #6c7f7a);
+  --color-ink: light-dark(#14211e, #e8efed);
+  --color-soft: light-dark(#52625d, #a3b3ae);
+  --color-accent: light-dark(#0b6253, #6bd3bd);
+  --color-on-accent: light-dark(#ffffff, #06231d);
+  --color-accent-wash: light-dark(#dceee9, #1c3b35);
+  --color-danger: light-dark(#b3261e, #ff9d94);
+  --color-on-danger: light-dark(#ffffff, #3a0905);
+  --color-warm: light-dark(#7a4a00, #f3c26b);
+  --color-warm-wash: light-dark(#fbecd0, #3d2f14);
+}
+
+@layer base {
+  body {
+    @apply bg-page text-ink font-sans antialiased;
+  }
+  button,
+  summary {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+}
+
+@utility control {
+  @apply w-full min-h-11 rounded-lg border border-control bg-surface px-3 py-2 text-base text-ink;
+  &[aria-invalid="true"] {
+    @apply border-danger;
+  }
+}
+@utility btn {
+  @apply inline-flex min-h-11 items-center justify-center rounded-lg border border-line bg-surface px-4 py-2 font-medium;
+  &:disabled {
+    @apply opacity-60;
+  }
+}
+@utility btn-primary {
+  @apply border-accent bg-accent text-on-accent;
+}
+@utility btn-danger {
+  @apply border-danger bg-danger text-on-danger;
+}
+@utility panel {
+  @apply rounded-xl border border-line bg-surface;
+}
