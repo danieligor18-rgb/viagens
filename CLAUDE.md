@@ -49,6 +49,7 @@ Na nuvem do Claude Code, inicie o Docker com `dockerd` e baixe as imagens pelo D
 - A busca ignora acentos e é feita no servidor do app sobre a lista completa.
 - O filtro de ano inclui viagens que atravessam a virada nos dois anos.
 - O tema fica em cookie e vale por aparelho.
+- O app roda na região `gru1` da Vercel (São Paulo), a mesma do banco. Cada push na `main` publica.
 
 ### Combinadas para as próximas fases
 
