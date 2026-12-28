@@ -39,7 +39,7 @@ test("parcelas, orçamento, lançamento rápido em moeda estrangeira e financeir
   await page.getByText("3 parcelas, 0 pagas").click();
   await expect(page.getByText(/^R\$\s33,33\s/)).toHaveCount(2);
   await expect(page.getByText(/^R\$\s33,34\s/)).toHaveCount(1);
-  await page.getByRole("button", { name: "Marcar como paga: Passagem aérea, parcela 1" }).click();
+  await page.getByRole("button", { name: "Marcar paga: Passagem aérea, parcela 1" }).click();
   await expect(page.getByText(`Paga em ${br(iso(0))}`)).toBeVisible();
   await expect(total(page, "Pago")).toHaveText("R$ 33,33");
   await expect(total(page, "A pagar")).toHaveText("R$ 66,67");
@@ -93,7 +93,7 @@ test("parcelas, orçamento, lançamento rápido em moeda estrangeira e financeir
   await expect(page.getByText("Passagem aérea (2 de 3)")).toBeVisible();
   await expect(page.getByText("R$ 110,00 por dia")).toBeVisible();
   await page.screenshot({ path: info.outputPath("geral.png"), fullPage: true });
-  await page.getByRole("button", { name: "Marcar como paga: Passagem aérea, parcela 2" }).click();
+  await page.getByRole("button", { name: "Marcar paga: Passagem aérea, parcela 2" }).click();
   await expect(page.getByText("Passagem aérea (2 de 3)")).toHaveCount(0);
 
   // Excluir despesa e conferir o aviso ao excluir a viagem.

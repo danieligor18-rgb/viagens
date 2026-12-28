@@ -6,6 +6,7 @@ import { currencyOptions } from "@/lib/rules/currencies";
 import { formatDecimal } from "@/lib/rules/money";
 import { requireUser } from "@/lib/supabase/server";
 import { isTheme, THEMES } from "@/lib/theme";
+import { SampleButton } from "./sample-button";
 import { saveSettings, signOut } from "./actions";
 
 export const metadata: Metadata = { title: "Ajustes" };
@@ -55,6 +56,22 @@ export default async function SettingsPage() {
             Modelos de checklist
           </Link>
         </div>
+      </section>
+      <section className="space-y-3 border-t border-line pt-6">
+        <h2 className="text-lg font-semibold">Seus dados</h2>
+        <p className="text-soft">
+          As despesas abrem no Excel ou no Google Planilhas. A cópia completa tem tudo, menos os arquivos dos documentos.
+        </p>
+        <div className="flex flex-wrap gap-3">
+          <a href="/exportar/despesas" download className="btn">
+            Baixar despesas (CSV)
+          </a>
+          <a href="/exportar/dados" download className="btn">
+            Baixar tudo (JSON)
+          </a>
+        </div>
+        <p className="pt-3 text-soft">Para conhecer os recursos, crie uma viagem fictícia. Depois é só excluí-la.</p>
+        <SampleButton />
       </section>
       <form action={signOut} className="border-t border-line pt-6">
         <p className="mb-3 text-soft wrap-anywhere">Você entrou como {email}.</p>

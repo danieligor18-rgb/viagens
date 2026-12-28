@@ -100,7 +100,7 @@ export function InstallmentRow({
       </div>
       <ActionForm action={savePaidOn.bind(null, installment.id)}>
         <input type="hidden" name="paid_on" value={installment.paid_on ? "" : today} />
-        <SubmitButton plain ariaLabel={`${installment.paid_on ? "Desfazer pagamento" : "Marcar como paga"}: ${name}`}>
+        <SubmitButton plain ariaLabel={`${installment.paid_on ? "Desfazer pagamento" : "Marcar paga"}: ${name}`}>
           {installment.paid_on ? "Desfazer" : "Marcar paga"}
         </SubmitButton>
       </ActionForm>

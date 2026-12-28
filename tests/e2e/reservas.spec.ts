@@ -54,7 +54,7 @@ test("voo que cruza fusos, conexão, hospedagem, atividade e roteiro", async ({ 
   await expect(page.getByText("Conexão em Doha (DOH): 3 h")).toBeVisible();
 
   await page.getByRole("button", { name: "Copiar localizador ABC123" }).click();
-  await expect(page.getByText("Copiado")).toBeVisible();
+  await expect(page.getByText("Copiado").first()).toBeVisible();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("ABC123");
 
   // Hospedagem que passa do fim da viagem: aceita, com aviso.

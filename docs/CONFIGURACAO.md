@@ -28,3 +28,10 @@ No topo do projeto, clique em **Connect** e copie:
 - **Publishable key** (começa com `sb_publishable_`) → `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
 
 Esses dois podem ficar no aplicativo. A chave **secret** nunca deve ser copiada para cá.
+
+## 5. Instalar no celular
+
+- **iPhone (Safari):** abra o site, toque em **Compartilhar** e em **Adicionar à Tela de Início**.
+- **Android (Chrome):** abra o site, toque nos três pontos e em **Instalar app** ou **Adicionar à tela inicial**.
+
+Entre na conta dentro do aplicativo instalado e abra o **Início** uma vez com internet.

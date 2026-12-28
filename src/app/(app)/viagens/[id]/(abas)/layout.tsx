@@ -1,11 +1,15 @@
 import Link from "next/link";
+import { KeepOffline } from "@/components/offline";
 import { StatusBadge } from "@/components/status-badge";
 import { formatDate } from "@/lib/rules/dates";
+import { renderedAt } from "@/lib/supabase/server";
+import { listDocuments } from "../../../documentos/data";
 import { getTrip } from "../../data";
 import { Tabs } from "../tabs";
 
 export default async function TripLayout({ children, params }: { children: React.ReactNode; params: Promise<{ id: string }> }) {
-  const trip = await getTrip((await params).id);
+  const { id } = await params;
+  const [trip, documents] = await Promise.all([getTrip(id), listDocuments(id)]);
   return (
     <div className="space-y-6">
       <Link href="/viagens" className="inline-block text-accent underline">
@@ -21,6 +25,7 @@ export default async function TripLayout({ children, params }: { children: React
         </p>
       </div>
       <Tabs tripId={trip.id} />
+      <KeepOffline trip={trip.id} documents={documents.map((d) => d.id)} stamp={renderedAt()} />
       {children}
     </div>
   );

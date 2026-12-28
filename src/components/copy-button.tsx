@@ -15,10 +15,14 @@ export function CopyButton({ value, label }: { value: string; label: string }) {
     setTimeout(() => setMessage("Copiar"), 2000);
   };
   return (
-    <button type="button" onClick={copy} aria-label={`Copiar ${label} ${value}`} className="btn max-w-full gap-3 py-1">
+    <button type="button" onClick={copy} className="btn max-w-full gap-3 py-1">
+      <span className="sr-only">Copiar {label} </span>
       <span className="min-w-0 truncate font-mono select-all">{value}</span>
-      <span aria-live="polite" className="text-sm text-accent">
+      <span aria-hidden className="text-sm text-accent">
         {message}
+      </span>
+      <span role="status" className="sr-only">
+        {message === "Copiar" ? "" : message}
       </span>
     </button>
   );

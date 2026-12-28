@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { KeepOffline } from "@/components/offline";
 import { StatusBadge } from "@/components/status-badge";
 import { TRANSPORT_TYPES, type TransportType } from "@/lib/rules/bookings";
 import { timeZoneName } from "@/lib/rules/cities";
@@ -8,10 +9,12 @@ import { formatDate, formatDateTime, formatWeekday } from "@/lib/rules/dates";
 import { formatBRL } from "@/lib/rules/money";
 import { isLate } from "@/lib/rules/tasks";
 import { toLocal } from "@/lib/rules/timezones";
-import { getToday } from "@/lib/supabase/server";
+import { getToday, renderedAt } from "@/lib/supabase/server";
 import { listCurrentBookings } from "./data";
+import { listDocuments } from "./documentos/data";
 import { listExpenses } from "./financeiro/data";
 import { InstallmentRow } from "./financeiro/parts";
+import { SampleButton } from "./configuracoes/sample-button";
 import { listTasks } from "./tarefas/data";
 import { TaskCheck } from "./tarefas/task-check";
 import { listTrips } from "./viagens/data";
@@ -51,6 +54,8 @@ export default async function HomePage() {
           <Link href="/viagens/nova" className="btn btn-primary mt-6">
             Nova viagem
           </Link>
+          <p className="mt-6 text-soft">Ou conheça o sistema com uma viagem fictícia:</p>
+          <SampleButton />
         </div>
       </div>
     );
@@ -70,10 +75,12 @@ export default async function HomePage() {
   const cancellations = endingCancellations(bookings.lodgings, now);
   const due = dueInstallments(expenses, today);
   const tasks = allTasks.filter(inActive);
+  const documents = trip && (await listDocuments(trip.id)).map((document) => document.id);
 
   return (
     <div className="max-w-2xl space-y-10">
       <h1 className="text-2xl font-semibold">Início</h1>
+      <KeepOffline trip={trip?.id} documents={documents} trips={trips.map(({ id }) => id)} stamp={renderedAt()} />
 
       {trip ? (
         <section className="panel relative space-y-1 p-6 hover:border-accent">

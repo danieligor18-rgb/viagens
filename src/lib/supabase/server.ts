@@ -38,3 +38,6 @@ export const getToday = cache(async () => {
   const now = new Date().toISOString();
   return toLocal(now, zone && isTimeZone(zone) ? zone : "America/Sao_Paulo").slice(0, 10);
 });
+
+/** Muda a cada vez que o servidor desenha a página; avisa o aparelho para renovar a cópia sem internet. */
+export const renderedAt = () => new Date().toISOString();

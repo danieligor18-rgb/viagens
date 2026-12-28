@@ -9,7 +9,7 @@ Sistema pessoal de viagens. A especificação está em `docs/ESPECIFICACAO.md`; 
 - Uma fase por vez. Ao fim de cada uma: rodar os testes, dizer como verificar e esperar o ok da pessoa.
 - A pessoa não é necessariamente programadora: explicar passo a passo o que ela precisar fazer.
 - Não implementar itens de "Fora do escopo inicial". Publicar na Vercel só com pedido dela.
-- **Situação:** Fases 1 a 4 no ar em https://viagens-rosy.vercel.app; Fase 4 aguardando o ok da pessoa.
+- **Situação:** todas as fases (1 a 5) no ar em https://viagens-rosy.vercel.app; Fase 5 aguardando o ok da pessoa.
 
 ## Comandos
 
@@ -72,7 +72,9 @@ Na nuvem do Claude Code, inicie o Docker com `dockerd` e baixe as imagens pelo D
 - Modelo de checklist é uma lista de textos; usar um modelo copia para a viagem só o que ela ainda não tem.
 - Painel: viagem cancelada não mostra compromissos nem tarefas, mas suas parcelas continuam aparecendo.
 - Viajantes e modelos ficam em Ajustes, para o menu caber no celular.
-
-### Combinadas para as próximas fases
-
-- Perguntar antes da Fase 5: cartão de embarque offline.
+- Sem internet: `public/sw.js` guarda no aparelho Início, lista, a próxima viagem e as viagens abertas, com os
+  documentos. Internet primeiro; a cópia entra se ela falhar ou passar de 4 s. Só leitura.
+- `KeepOffline` renova as cópias quando o servidor redesenha a página; `ClearOffline`, em `/entrar`, apaga tudo.
+- Mudou a estratégia do `sw.js`? Aumente a versão no nome do cache. Aba nova da viagem entra em `TABS` e em `TRIP`.
+- Tabela nova entra em `exportar/dados/route.ts`. O CSV usa ponto e vírgula e vírgula decimal (Excel em português).
+- Telas novas entram na lista de acessibilidade de `tests/e2e/acabamento.spec.ts`.
