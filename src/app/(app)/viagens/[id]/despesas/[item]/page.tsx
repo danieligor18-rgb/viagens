@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ConfirmDelete } from "@/components/confirm-delete";
 import { ActionForm, Input, Select, SubmitButton, Textarea } from "@/components/form";
+import { bookingOptions, bookingValue } from "@/lib/rules/booking-ref";
 import { formatDate } from "@/lib/rules/dates";
 import { CATEGORIES, MAX_INSTALLMENTS, PAYMENT_METHODS } from "@/lib/rules/finance";
 import { formatMinor } from "@/lib/rules/money";
@@ -24,20 +25,6 @@ export default async function ExpensePage({ params }: PageProps<"/viagens/[id]/d
     getToday(),
   ]);
   const expense = findItem(expenses, item);
-  const booking = expense
-    ? ((expense.transport_id && `transport:${expense.transport_id}`) ??
-      (expense.lodging_id && `lodging:${expense.lodging_id}`) ??
-      (expense.activity_id && `activity:${expense.activity_id}`) ??
-      "")
-    : "";
-  const options = {
-    "": "Nenhuma",
-    ...Object.fromEntries([
-      ...bookings.transports.map((t) => [`transport:${t.id}`, `${t.origin} a ${t.destination}`]),
-      ...bookings.lodgings.map((l) => [`lodging:${l.id}`, l.name]),
-      ...bookings.activities.map((a) => [`activity:${a.id}`, a.title]),
-    ]),
-  };
   const count = expense?.installments.length ?? 1;
 
   return (
@@ -74,7 +61,7 @@ export default async function ExpensePage({ params }: PageProps<"/viagens/[id]/d
             options={PAYMENT_METHODS}
             defaultValue={expense?.payment_method ?? defaults.paymentMethod}
           />
-          <Select label="Reserva relacionada" name="booking" options={options} defaultValue={booking} />
+          <Select label="Reserva relacionada" name="booking" options={bookingOptions(bookings)} defaultValue={bookingValue(expense)} />
           <Input
             label="Número de parcelas"
             name="installments"

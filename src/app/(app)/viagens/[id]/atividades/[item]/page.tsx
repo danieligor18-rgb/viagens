@@ -45,7 +45,7 @@ export default async function ActivityPage({ params, searchParams }: PageProps<"
       </ActionForm>
       {activity && (
         <ConfirmDelete title={`Excluir “${activity.title}”?`} action={deleteActivity.bind(null, id, activity.id)} label="Excluir atividade">
-          <p>Serão apagados a data, o local, o código da reserva, o link e as notas. Despesas ligadas continuam no financeiro. Não é possível desfazer.</p>
+          <p>Serão apagados a data, o local, o código da reserva, o link e as notas. Despesas e documentos ligados continuam na viagem. Não é possível desfazer.</p>
         </ConfirmDelete>
       )}
     </div>

@@ -45,6 +45,58 @@ isOneToOne: false
       referencedColumns: ["id","user_id"]
     }
                   ]
+                },"checklists": {
+                  Row: {
+                    "created_at": string,"id": string,"items": (string)[],"name": string,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"items": (string)[],"name": string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"items"?: (string)[],"name"?: string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"documents": {
+                  Row: {
+                    "activity_id": string | null,"created_at": string,"id": string,"lodging_id": string | null,"mime_type": string,"name": string,"path": string,"size_bytes": number,"transport_id": string | null,"trip_id": string,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "activity_id"?: string | null,"created_at"?: string,"id"?: string,"lodging_id"?: string | null,"mime_type": string,"name": string,"path": string,"size_bytes": number,"transport_id"?: string | null,"trip_id": string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Update: {
+                    "activity_id"?: string | null,"created_at"?: string,"id"?: string,"lodging_id"?: string | null,"mime_type"?: string,"name"?: string,"path"?: string,"size_bytes"?: number,"transport_id"?: string | null,"trip_id"?: string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "documents_activity_id_trip_id_user_id_fkey"
+      columns: ["activity_id","trip_id","user_id"]
+isOneToOne: false
+      referencedRelation: "activities"
+      referencedColumns: ["id","trip_id","user_id"]
+    },{
+      foreignKeyName: "documents_lodging_id_trip_id_user_id_fkey"
+      columns: ["lodging_id","trip_id","user_id"]
+isOneToOne: false
+      referencedRelation: "lodgings"
+      referencedColumns: ["id","trip_id","user_id"]
+    },{
+      foreignKeyName: "documents_transport_id_trip_id_user_id_fkey"
+      columns: ["transport_id","trip_id","user_id"]
+isOneToOne: false
+      referencedRelation: "transports"
+      referencedColumns: ["id","trip_id","user_id"]
+    },{
+      foreignKeyName: "documents_trip_id_user_id_fkey"
+      columns: ["trip_id","user_id"]
+isOneToOne: false
+      referencedRelation: "trips"
+      referencedColumns: ["id","user_id"]
+    }
+                  ]
                 },"expenses": {
                   Row: {
                     "activity_id": string | null,"amount_minor": number,"category": string,"created_at": string,"currency": string,"date": string,"description": string,"exchange_rate": number,"id": string,"iof_percent": number,"lodging_id": string | null,"notes": string,"payment_method": string,"total_cents": number,"transport_id": string | null,"trip_id": string,"updated_at": string,"user_id": string
@@ -136,6 +188,26 @@ isOneToOne: false
                   }
                   Relationships: [
                     
+                  ]
+                },"tasks": {
+                  Row: {
+                    "created_at": string,"done": boolean,"due_date": string | null,"id": string,"title": string,"trip_id": string,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"done"?: boolean,"due_date"?: string | null,"id"?: string,"title": string,"trip_id": string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"done"?: boolean,"due_date"?: string | null,"id"?: string,"title"?: string,"trip_id"?: string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "tasks_trip_id_user_id_fkey"
+      columns: ["trip_id","user_id"]
+isOneToOne: false
+      referencedRelation: "trips"
+      referencedColumns: ["id","user_id"]
+    }
                   ]
                 },"transports": {
                   Row: {

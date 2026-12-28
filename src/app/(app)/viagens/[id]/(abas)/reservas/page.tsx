@@ -8,30 +8,32 @@ import { formatDateTime } from "@/lib/rules/dates";
 import { groupConnections, lodgingOutside, transportOutside, type Lodging, type Transport } from "@/lib/rules/itinerary";
 import { plural } from "@/lib/rules/text";
 import { formatDuration, toLocal } from "@/lib/rules/timezones";
+import { listDocuments } from "../../../../documentos/data";
 import { getBookings, getTrip } from "../../../data";
 import { OutsideNotice, TransportTimes } from "../../transport-times";
 
 export const metadata: Metadata = { title: "Reservas" };
 
+type Document = Awaited<ReturnType<typeof listDocuments>>[number];
 type Trip = Awaited<ReturnType<typeof getTrip>>;
 const cancelledLast = (a: { status: string }, b: { status: string }) =>
   Number(a.status === "cancelada") - Number(b.status === "cancelada");
 
 export default async function BookingsPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const [trip, { transports, lodgings }] = await Promise.all([getTrip(id), getBookings(id)]);
+  const [trip, { transports, lodgings }, documents] = await Promise.all([getTrip(id), getBookings(id), listDocuments(id)]);
   const groups = groupConnections(transports).sort((a, b) => cancelledLast(a[0], b[0]));
 
   return (
     <div className="space-y-10">
       <Section title="Transportes" add="Novo transporte" href={`/viagens/${id}/transportes/novo`} empty="Nenhum transporte cadastrado.">
         {groups.map((group) => (
-          <TransportCard key={group[0].id} group={group} trip={trip} />
+          <TransportCard key={group[0].id} group={group} trip={trip} documents={documents} />
         ))}
       </Section>
       <Section title="Hospedagens" add="Nova hospedagem" href={`/viagens/${id}/hospedagens/novo`} empty="Nenhuma hospedagem cadastrada.">
         {[...lodgings].sort(cancelledLast).map((lodging) => (
-          <LodgingCard key={lodging.id} lodging={lodging} trip={trip} />
+          <LodgingCard key={lodging.id} lodging={lodging} trip={trip} documents={documents} />
         ))}
       </Section>
     </div>
@@ -67,7 +69,22 @@ function Details({ items }: { items: [string, string][] }) {
   );
 }
 
-function TransportCard({ group, trip }: { group: Transport[]; trip: Trip }) {
+function DocumentLinks({ documents }: { documents: Document[] }) {
+  if (!documents.length) return null;
+  return (
+    <ul className="flex flex-wrap gap-3">
+      {documents.map((document) => (
+        <li key={document.id} className="min-w-0">
+          <a href={`/documentos/${document.id}`} target="_blank" rel="noreferrer" className="btn wrap-anywhere">
+            Abrir {document.name}
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function TransportCard({ group, trip, documents }: { group: Transport[]; trip: Trip; documents: Document[] }) {
   const first = group[0];
   const last = group[group.length - 1];
   return (
@@ -100,6 +117,7 @@ function TransportCard({ group, trip }: { group: Transport[]; trip: Trip }) {
               ["Notas", transport.notes],
             ]}
           />
+          <DocumentLinks documents={documents.filter((d) => d.transport_id === transport.id)} />
           <Link href={`/viagens/${trip.id}/transportes/${transport.id}`} className="inline-block py-1 text-accent underline">
             Editar {group.length > 1 ? "trecho" : "transporte"}
           </Link>
@@ -117,7 +135,7 @@ function TransportCard({ group, trip }: { group: Transport[]; trip: Trip }) {
   );
 }
 
-function LodgingCard({ lodging, trip }: { lodging: Lodging; trip: Trip }) {
+function LodgingCard({ lodging, trip, documents }: { lodging: Lodging; trip: Trip; documents: Document[] }) {
   const at = (instant: string) => formatDateTime(toLocal(instant, lodging.timezone));
   const cancelled = lodging.status === "cancelada";
   return (
@@ -149,6 +167,7 @@ function LodgingCard({ lodging, trip }: { lodging: Lodging; trip: Trip }) {
           ["Notas", lodging.notes],
         ]}
       />
+      <DocumentLinks documents={documents.filter((d) => d.lodging_id === lodging.id)} />
       <div className="flex flex-wrap items-center gap-4">
         {lodging.reservation_code && <CopyButton value={lodging.reservation_code} label="código da reserva" />}
         <Link href={`/viagens/${trip.id}/hospedagens/${lodging.id}`} className="inline-block py-1 text-accent underline">

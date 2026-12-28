@@ -7,6 +7,8 @@ import { plural } from "@/lib/rules/text";
 import { PURPOSES, type Purpose } from "@/lib/rules/trips";
 import { deleteTrip } from "../../actions";
 import { listExpenses } from "../../../financeiro/data";
+import { listDocuments } from "../../../documentos/data";
+import { listTasks } from "../../../tarefas/data";
 import { getBookings, getTrip } from "../../data";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
@@ -15,10 +17,12 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 
 export default async function TripPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const [trip, { transports, lodgings, activities }, expenses] = await Promise.all([
+  const [trip, { transports, lodgings, activities }, expenses, documents, tasks] = await Promise.all([
     getTrip(id),
     getBookings(id),
     listExpenses(id),
+    listDocuments(id),
+    listTasks(id),
   ]);
 
   const names = trip.travelers.map((t) => t.name).join(", ");
@@ -27,9 +31,13 @@ export default async function TripPage({ params }: { params: Promise<{ id: strin
     lodgings.length && plural(lodgings.length, "hospedagem", "hospedagens"),
     activities.length && plural(activities.length, "atividade", "atividades"),
   ].filter(Boolean);
-  const deleted = expenses.length
-    ? [...bookings, `${plural(expenses.length, "despesa", "despesas")} com as parcelas`]
-    : bookings;
+  const deleted = [
+    ...bookings,
+    expenses.length && `${plural(expenses.length, "despesa", "despesas")} com as parcelas`,
+    documents.length && plural(documents.length, "documento", "documentos"),
+    tasks.length && plural(tasks.length, "tarefa", "tarefas"),
+  ].filter(Boolean);
+  const openTasks = tasks.filter((task) => !task.done).length;
   const pending = [...transports, ...lodgings, ...activities].filter((item) => item.status === "a_confirmar").length;
   const details = [
     [
@@ -42,7 +50,15 @@ export default async function TripPage({ params }: { params: Promise<{ id: strin
     ["Orçamento total", trip.budget_cents === null ? "Não definido" : formatBRL(trip.budget_cents)],
     ["Gasto comprometido", formatBRL(expenses.reduce((sum, expense) => sum + expense.total_cents, 0))],
     ["Reservas", bookings.join(", ") || "Nenhuma"],
-    ...(pending ? [["Pendências", plural(pending, "item a confirmar", "itens a confirmar")]] : []),
+    [
+      "Pendências",
+      [
+        pending && plural(pending, "reserva a confirmar", "reservas a confirmar"),
+        openTasks && plural(openTasks, "tarefa", "tarefas"),
+      ]
+        .filter(Boolean)
+        .join(", ") || "Nenhuma",
+    ],
   ];
 
   return (

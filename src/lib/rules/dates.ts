@@ -42,3 +42,6 @@ export function formatMonth(month: string): string {
     new Date(`${month}-01`),
   );
 }
+
+export const addDays = (iso: string, days: number) =>
+  new Date(Date.parse(iso) + days * 86_400_000).toISOString().slice(0, 10);

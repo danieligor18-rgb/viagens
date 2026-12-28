@@ -107,5 +107,5 @@ test("parcelas, orçamento, lançamento rápido em moeda estrangeira e financeir
   await expect(total(page, "Comprometido")).toHaveText("R$ 1.135,00");
   await page.getByRole("link", { name: "Resumo" }).click();
   await page.getByRole("button", { name: "Excluir viagem" }).click();
-  await expect(page.getByRole("dialog").getByText("além de 2 despesas com as parcelas")).toBeVisible();
+  await expect(page.getByRole("dialog").getByText("além de 2 despesas com as parcelas.")).toBeVisible();
 });

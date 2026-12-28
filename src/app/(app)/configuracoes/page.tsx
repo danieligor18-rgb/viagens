@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
+import Link from "next/link";
 import { ActionForm, Input, Select, SubmitButton } from "@/components/form";
 import { currencyOptions } from "@/lib/rules/currencies";
 import { formatDecimal } from "@/lib/rules/money";
@@ -44,6 +45,17 @@ export default async function SettingsPage() {
         />
         <SubmitButton>Salvar</SubmitButton>
       </ActionForm>
+      <section className="space-y-3 border-t border-line pt-6">
+        <h2 className="text-lg font-semibold">Cadastros</h2>
+        <div className="flex flex-wrap gap-3">
+          <Link href="/viajantes" className="btn">
+            Viajantes
+          </Link>
+          <Link href="/modelos" className="btn">
+            Modelos de checklist
+          </Link>
+        </div>
+      </section>
       <form action={signOut} className="border-t border-line pt-6">
         <p className="mb-3 text-soft wrap-anywhere">Você entrou como {email}.</p>
         <button type="submit" className="btn">

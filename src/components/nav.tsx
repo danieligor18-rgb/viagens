@@ -5,12 +5,15 @@ import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 
 const ITEMS = [
+  { href: "/", label: "Início", icon: "M4 11l8-7 8 7v9h-5v-6H9v6H4z" },
   { href: "/viagens", label: "Viagens", icon: "M4 8h16v11H4zM9 8V5h6v3M4 13h16" },
-  { href: "/financeiro", label: "Financeiro", icon: "M4 6h16v12H4zM12 14.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5M7 9.5v5M17 9.5v5" },
   { href: "/lancar", label: "Lançar", icon: "M12 5v14M5 12h14" },
-  { href: "/viajantes", label: "Viajantes", icon: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 20c1-4 4-5 8-5s7 1 8 5" },
+  { href: "/financeiro", label: "Financeiro", icon: "M4 6h16v12H4zM12 14.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5M7 9.5v5M17 9.5v5" },
   { href: "/configuracoes", label: "Ajustes", icon: "M4 7h9m4 0h3M4 17h3m4 0h9M13 4v6M7 14v6" },
 ];
+
+/** Cadastros que se abrem pelos Ajustes. */
+const UNDER_SETTINGS = ["/viajantes", "/modelos"];
 
 export function Nav() {
   const path = usePathname();
@@ -27,7 +30,7 @@ export function Nav() {
       <ul className="flex md:flex-col md:gap-1">
         {ITEMS.map(({ href, label, icon }) => {
           const quick = href === "/lancar";
-          const active = path === href || path.startsWith(`${href}/`);
+          const active = path === href || (href !== "/" && path.startsWith(`${href}/`)) || (href === "/configuracoes" && UNDER_SETTINGS.includes(path));
           return (
             <li key={href} className="min-w-0 flex-1">
               <Link

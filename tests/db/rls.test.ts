@@ -5,8 +5,9 @@ const status = localSupabase();
 const DONA = "dona@rls.local";
 const OUTRA = "outra@rls.local";
 const BOOKINGS = ["transports", "lodgings", "activities"] as const;
+const ORGANIZER = ["documents", "tasks", "checklists"] as const;
 const FINANCE = ["expenses", "installments", "category_budgets"] as const;
-const TABLES = ["profiles", "trips", "travelers", "trip_travelers", ...BOOKINGS, ...FINANCE] as const;
+const TABLES = ["profiles", "trips", "travelers", "trip_travelers", ...BOOKINGS, ...FINANCE, ...ORGANIZER] as const;
 
 const transport = {
   type: "voo",
@@ -44,6 +45,9 @@ const expense = {
 };
 const total = [{ number: 1, due_date: "2027-01-31", amount_cents: 10000 }];
 
+const pdf = new Blob(["%PDF-1.4"], { type: "application/pdf" });
+const file = { name: "Cartão", mime_type: "application/pdf", size_bytes: 8 };
+
 const trip = {
   p_name: "Lisboa",
   p_destinations: ["Lisboa"],
@@ -60,6 +64,7 @@ let other: Awaited<ReturnType<typeof clientFor>>;
 let tripId: string;
 let travelerId: string;
 let expenseId: string;
+let path: string;
 
 beforeAll(async () => {
   await resetUsers(status, [DONA, OUTRA]);
@@ -79,6 +84,13 @@ beforeAll(async () => {
   await owner.client
     .rpc("save_category_budgets", { p_trip_id: tripId, p_budgets: [{ category: "passagem", amount_cents: 500 }] })
     .throwOnError();
+  const { data } = await owner.client.auth.getUser();
+  path = `${data.user!.id}/${tripId}/cartao.pdf`;
+  const upload = await owner.client.storage.from("documentos").upload(path, pdf);
+  if (upload.error) throw upload.error;
+  await owner.client.from("documents").insert({ ...file, path, trip_id: tripId }).throwOnError();
+  await owner.client.from("tasks").insert({ title: "Passaporte", trip_id: tripId }).throwOnError();
+  await owner.client.from("checklists").insert({ name: "Mala", items: ["Meias"] }).throwOnError();
 });
 
 describe("isolamento entre usuários", () => {
@@ -144,6 +156,39 @@ describe("isolamento entre usuários", () => {
     }
   });
 
+  it("a outra não mexe em documentos, tarefas e modelos da dona", async () => {
+    for (const table of ORGANIZER) {
+      const { data } = await owner.client.from(table).select("id").single().throwOnError();
+      expect((await other.client.from(table).delete().eq("id", data.id).select()).data, table).toEqual([]);
+    }
+    expect((await other.client.from("tasks").update({ done: true }).eq("trip_id", tripId).select()).data).toEqual([]);
+    expect((await other.client.from("tasks").insert({ title: "x", trip_id: tripId })).error?.code).toBe("23503");
+    const { data } = await other.client.auth.getUser();
+    const mine = { ...file, trip_id: tripId };
+    const own = await other.client.from("documents").insert({ ...mine, path: `${data.user!.id}/${tripId}/x.pdf` });
+    expect(own.error?.code).toBe("23503");
+    // Nem apontar um documento próprio para o arquivo da dona.
+    expect((await other.client.from("documents").insert({ ...mine, path: `${path}2` })).error?.code).toBe("23514");
+  });
+
+  it("arquivos: só a dona lê, lista, envia e apaga na própria pasta", async () => {
+    const mine = owner.client.storage.from("documentos");
+    const folder = path.slice(0, path.lastIndexOf("/"));
+    expect(await (await mine.download(path)).data!.text()).toBe("%PDF-1.4");
+    for (const [who, client] of [["outra", other.client], ["visitante", anonClient(status)]] as const) {
+      const bucket = client.storage.from("documentos");
+      expect((await bucket.download(path)).error, who).not.toBeNull();
+      expect((await bucket.createSignedUrl(path, 60)).error, who).not.toBeNull();
+      expect((await bucket.createSignedUploadUrl(`${folder}/novo.pdf`)).error, who).not.toBeNull();
+      expect((await bucket.upload(`${folder}/novo.pdf`, pdf)).error, who).not.toBeNull();
+      expect((await bucket.list(folder)).data ?? [], who).toEqual([]);
+      expect((await bucket.remove([path])).data ?? [], who).toEqual([]);
+    }
+    const publicUrl = mine.getPublicUrl(path).data.publicUrl;
+    expect((await fetch(publicUrl)).ok).toBe(false);
+    expect((await mine.list(folder)).data).toHaveLength(1);
+  });
+
   it("não aceita cadastro público", async () => {
     const { error } = await anonClient(status).auth.signUp({ email: "x@rls.local", password: "senha-qualquer-123" });
     expect(error?.code).toBe("signup_disabled");
@@ -163,6 +208,14 @@ describe("regras no banco", () => {
       owner.client.from("activities").insert({ ...activity, trip_id: tripId, link: "javascript:alert(1)" }),
     ]);
     expect(results.map((r) => r.error?.code)).toEqual(["23514", "23514", "23514"]);
+  });
+
+  it("arquivos: recusa outros tipos e acima de 10 MB", async () => {
+    const bucket = owner.client.storage.from("documentos");
+    const html = new Blob(["<script>"], { type: "text/html" });
+    expect((await bucket.upload(`${path}.html`, html)).error).not.toBeNull();
+    const big = new Blob([new Uint8Array(10 * 1024 * 1024 + 1)], { type: "application/pdf" });
+    expect((await bucket.upload(`${path}-grande.pdf`, big)).error).not.toBeNull();
   });
 
   it("a soma das parcelas tem de ser o total, na função e fora dela", async () => {

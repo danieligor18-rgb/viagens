@@ -9,7 +9,7 @@ Sistema pessoal de viagens. A especificação está em `docs/ESPECIFICACAO.md`; 
 - Uma fase por vez. Ao fim de cada uma: rodar os testes, dizer como verificar e esperar o ok da pessoa.
 - A pessoa não é necessariamente programadora: explicar passo a passo o que ela precisar fazer.
 - Não implementar itens de "Fora do escopo inicial". Publicar na Vercel só com pedido dela.
-- **Situação:** Fases 1 a 3 no ar em https://viagens-rosy.vercel.app; Fase 3 aguardando o ok da pessoa.
+- **Situação:** Fases 1 a 4 no ar em https://viagens-rosy.vercel.app; Fase 4 aguardando o ok da pessoa.
 
 ## Comandos
 
@@ -24,7 +24,7 @@ Sistema pessoal de viagens. A especificação está em `docs/ESPECIFICACAO.md`; 
 | `npm run db:types` | Regera `src/lib/supabase/types.ts` após mudar o banco |
 
 Na nuvem do Claude Code, inicie o Docker com `dockerd` e baixe as imagens pelo Docker Hub:
-`SUPABASE_INTERNAL_IMAGE_REGISTRY=docker.io npx supabase start -x studio,realtime,storage-api,imgproxy,edge-runtime,logflare,vector,supavisor,postgres-meta,mailpit`
+`SUPABASE_INTERNAL_IMAGE_REGISTRY=docker.io npx supabase start -x studio,realtime,imgproxy,edge-runtime,logflare,vector,supavisor,postgres-meta,mailpit`
 
 ## Convenções
 
@@ -65,7 +65,13 @@ Na nuvem do Claude Code, inicie o Docker com `dockerd` e baixe as imagens pelo D
   última cotação da moeda e última forma de pagamento.
 - "Hoje" segue o fuso do aparelho, gravado no cookie `fuso`; use `getToday()`.
 - Gastos de viagem cancelada continuam nos totais, com indicação. Total por ano usa a data da despesa.
-- Excluir uma reserva mantém a despesa ligada a ela.
+- Excluir uma reserva mantém a despesa e os documentos ligados a ela.
+- Arquivos: bucket privado `documentos`, caminho `usuário/viagem/arquivo`. O aparelho envia direto ao Supabase por
+  URL assinada (a Vercel limita o corpo a 4,5 MB) e abre por `/documentos/[id]`, que gera um link de 5 minutos.
+- O banco não apaga arquivos: excluir documento ou viagem remove os arquivos antes, pela API de Storage.
+- Modelo de checklist é uma lista de textos; usar um modelo copia para a viagem só o que ela ainda não tem.
+- Painel: viagem cancelada não mostra compromissos nem tarefas, mas suas parcelas continuam aparecendo.
+- Viajantes e modelos ficam em Ajustes, para o menu caber no celular.
 
 ### Combinadas para as próximas fases
 

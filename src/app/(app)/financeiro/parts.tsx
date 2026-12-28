@@ -70,11 +70,7 @@ export function Totals({ items }: { items: [string, string, string?][] }) {
   );
 }
 
-const STATE = {
-  paga: { label: "Paga", className: "text-accent" },
-  a_pagar: { label: "A pagar", className: "text-soft" },
-  vencida: { label: "Vencida", className: "font-medium text-danger" },
-};
+const STATE_STYLE = { paga: "text-accent", a_pagar: "text-soft", vencida: "font-medium text-danger" };
 
 export function InstallmentRow({
   installment,
@@ -95,10 +91,10 @@ export function InstallmentRow({
         {children}
         <p>
           {formatBRL(installment.amount_cents)}{" "}
-          <span className={`text-sm ${STATE[state].className}`}>
+          <span className={`text-sm ${STATE_STYLE[state]}`}>
             {installment.paid_on
               ? `Paga em ${formatDate(installment.paid_on)}`
-              : `${STATE[state].label}, vence em ${formatDate(installment.due_date)}`}
+              : `${state === "vencida" ? "Vencida em" : "A pagar, vence em"} ${formatDate(installment.due_date)}`}
           </span>
         </p>
       </div>

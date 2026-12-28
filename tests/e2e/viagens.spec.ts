@@ -3,7 +3,7 @@ import { ANA, BIA } from "../local-supabase";
 import { signIn } from "./helpers";
 
 test("visitante é levado à entrada e senha errada é recusada", async ({ page }) => {
-  await page.goto("/viagens");
+  await page.goto("/");
   await expect(page).toHaveURL(/\/entrar$/);
   await signIn(page, ANA, "senha-errada");
   await expect(page.getByText("E-mail ou senha incorretos.")).toBeVisible();
@@ -14,6 +14,7 @@ test("cadastrar, editar, filtrar e excluir; outro usuário não acessa", async (
   await signIn(page, `${project}-${ANA}`);
   await expect(page.getByText("Para onde vamos?")).toBeVisible();
 
+  await page.getByRole("link", { name: "Ajustes" }).click();
   await page.getByRole("link", { name: "Viajantes" }).click();
   await page.getByLabel("Novo viajante").fill("Caio");
   await page.getByRole("button", { name: "Adicionar" }).click();

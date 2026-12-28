@@ -15,5 +15,5 @@ export async function signIn(_: FormState, form: FormData): Promise<FormState> {
   if (error?.code === "email_not_confirmed") return { error: "Este e-mail ainda não foi confirmado no Supabase." };
   if (error?.status === 429) return { error: "Muitas tentativas. Aguarde alguns minutos." };
   if (error) return { error: "Não foi possível entrar agora. Tente de novo em instantes." };
-  redirect("/viagens");
+  redirect("/");
 }

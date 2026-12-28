@@ -23,7 +23,7 @@ export async function proxy(request: NextRequest) {
   const onLogin = request.nextUrl.pathname === "/entrar";
   if (Boolean(data) !== onLogin) return response;
 
-  const redirect = NextResponse.redirect(new URL(data ? "/viagens" : "/entrar", request.url));
+  const redirect = NextResponse.redirect(new URL(data ? "/" : "/entrar", request.url));
   for (const cookie of response.cookies.getAll()) redirect.cookies.set(cookie);
   redirect.headers.set("Cache-Control", "private, no-store");
   return redirect;

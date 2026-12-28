@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { bookingRefSchema } from "./booking-ref";
 import { CURRENCIES, type Currency } from "./currencies";
 import { addMonths, isValidDate } from "./dates";
 import { parseDecimal, parseMoney, toBRLCents } from "./money";
@@ -123,7 +124,7 @@ export const expenseSchema = z
       Object.keys(PAYMENT_METHODS) as [PaymentMethod, ...PaymentMethod[]],
       "Escolha a forma de pagamento.",
     ),
-    booking: z.string().regex(/^((transport|lodging|activity):[0-9a-f-]{36})?$/, "Escolha uma reserva da lista."),
+    booking: bookingRefSchema,
     installments: z.string().regex(/^\d{1,2}$/, `Use de 1 a ${MAX_INSTALLMENTS}.`),
     // Vazio: vence na data da despesa.
     first_due: z.string().refine((value) => !value || isValidDate(value), "Data inválida."),
@@ -152,7 +153,6 @@ export const expenseSchema = z
       fail("amount", "O valor em reais ficou grande demais. Confira a cotação.");
       return z.NEVER;
     }
-    const [kind, bookingId] = value.booking.split(":");
     return {
       expense: {
         trip_id: value.trip_id,
@@ -166,9 +166,7 @@ export const expenseSchema = z
         iof_percent: iof.data,
         total_cents,
         payment_method: value.payment_method,
-        transport_id: kind === "transport" ? bookingId : null,
-        lodging_id: kind === "lodging" ? bookingId : null,
-        activity_id: kind === "activity" ? bookingId : null,
+        ...value.booking,
         notes: value.notes,
       },
       installments: splitInstallments(total_cents, count, value.first_due || value.date),

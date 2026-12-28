@@ -6,6 +6,7 @@ import type { Database } from "@/lib/supabase/types";
 export const PASSWORD = "senha-local-de-teste";
 export const ANA = "ana@teste.local";
 export const BIA = "bia@teste.local";
+export const EVA = "eva@teste.local";
 export const DAVI = "davi@teste.local";
 export const CLARA = "clara@teste.local";
 

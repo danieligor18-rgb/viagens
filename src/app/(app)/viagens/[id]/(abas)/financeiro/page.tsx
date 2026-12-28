@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { bookingOptions, bookingValue } from "@/lib/rules/booking-ref";
 import { formatDate, tripDays } from "@/lib/rules/dates";
 import {
   CATEGORIES,
@@ -33,14 +34,7 @@ export default async function TripFinancePage({ params }: { params: Promise<{ id
   const budgetSum = [...budgets.values()].reduce((sum, cents) => sum + cents, 0);
   const people = trip.travelers.length;
 
-  const bookingName = (expense: Expense) => {
-    const transport = bookings.transports.find((item) => item.id === expense.transport_id);
-    if (transport) return `${transport.origin} a ${transport.destination}`;
-    return (
-      bookings.lodgings.find((item) => item.id === expense.lodging_id)?.name ??
-      bookings.activities.find((item) => item.id === expense.activity_id)?.title
-    );
-  };
+  const names = bookingOptions(bookings);
 
   return (
     <div className="space-y-10">
@@ -99,7 +93,7 @@ export default async function TripFinancePage({ params }: { params: Promise<{ id
         {!expenses.length && <p className="text-soft">Nenhuma despesa registrada.</p>}
         <ul className="space-y-4">
           {expenses.map((expense) => (
-            <ExpenseCard key={expense.id} expense={expense} today={today} booking={bookingName(expense)} />
+            <ExpenseCard key={expense.id} expense={expense} today={today} booking={names[bookingValue(expense) || "-"]} />
           ))}
         </ul>
       </section>

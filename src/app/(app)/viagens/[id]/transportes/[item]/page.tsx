@@ -92,7 +92,7 @@ export default async function TransportPage({ params, searchParams }: PageProps<
           action={deleteTransport.bind(null, id, transport.id)}
           label="Excluir transporte"
         >
-          <p>Só este trecho será apagado, com horários, assento e notas. Despesas ligadas continuam no financeiro. Não é possível desfazer.</p>
+          <p>Só este trecho será apagado, com horários, assento e notas. Despesas e documentos ligados continuam na viagem. Não é possível desfazer.</p>
           <p>Se a reserva foi cancelada, prefira mudar o status para Cancelada.</p>
         </ConfirmDelete>
       )}
