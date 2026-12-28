@@ -51,7 +51,7 @@ export default async function LodgingPage({ params }: PageProps<"/viagens/[id]/h
       </ActionForm>
       {lodging && (
         <ConfirmDelete title={`Excluir “${lodging.name}”?`} action={deleteLodging.bind(null, id, lodging.id)} label="Excluir hospedagem">
-          <p>Serão apagados as datas, o código da reserva, o contato e as notas. Não é possível desfazer.</p>
+          <p>Serão apagados as datas, o código da reserva, o contato e as notas. Despesas ligadas continuam no financeiro. Não é possível desfazer.</p>
           <p>Se a reserva foi cancelada, prefira mudar o status para Cancelada.</p>
         </ConfirmDelete>
       )}

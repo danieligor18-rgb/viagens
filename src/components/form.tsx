@@ -67,14 +67,23 @@ export function SubmitButton({
   children,
   className = "",
   danger = false,
+  plain = false,
+  ariaLabel,
 }: {
   children: React.ReactNode;
   className?: string;
   danger?: boolean;
+  plain?: boolean;
+  ariaLabel?: string;
 }) {
   const { pending } = useContext(FormContext);
   return (
-    <button type="submit" disabled={pending} className={`btn ${danger ? "btn-danger" : "btn-primary"} ${className}`}>
+    <button
+      type="submit"
+      disabled={pending}
+      aria-label={ariaLabel}
+      className={`btn ${danger ? "btn-danger" : plain ? "" : "btn-primary"} ${className}`}
+    >
       {pending ? "Aguarde…" : children}
     </button>
   );

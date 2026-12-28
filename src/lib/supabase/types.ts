@@ -25,6 +25,84 @@ isOneToOne: false
       referencedColumns: ["id","user_id"]
     }
                   ]
+                },"category_budgets": {
+                  Row: {
+                    "amount_cents": number,"category": string,"created_at": string,"trip_id": string,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount_cents": number,"category": string,"created_at"?: string,"trip_id": string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Update: {
+                    "amount_cents"?: number,"category"?: string,"created_at"?: string,"trip_id"?: string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "category_budgets_trip_id_user_id_fkey"
+      columns: ["trip_id","user_id"]
+isOneToOne: false
+      referencedRelation: "trips"
+      referencedColumns: ["id","user_id"]
+    }
+                  ]
+                },"expenses": {
+                  Row: {
+                    "activity_id": string | null,"amount_minor": number,"category": string,"created_at": string,"currency": string,"date": string,"description": string,"exchange_rate": number,"id": string,"iof_percent": number,"lodging_id": string | null,"notes": string,"payment_method": string,"total_cents": number,"transport_id": string | null,"trip_id": string,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "activity_id"?: string | null,"amount_minor": number,"category": string,"created_at"?: string,"currency": string,"date": string,"description": string,"exchange_rate": number,"id"?: string,"iof_percent": number,"lodging_id"?: string | null,"notes"?: string,"payment_method": string,"total_cents": number,"transport_id"?: string | null,"trip_id": string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Update: {
+                    "activity_id"?: string | null,"amount_minor"?: number,"category"?: string,"created_at"?: string,"currency"?: string,"date"?: string,"description"?: string,"exchange_rate"?: number,"id"?: string,"iof_percent"?: number,"lodging_id"?: string | null,"notes"?: string,"payment_method"?: string,"total_cents"?: number,"transport_id"?: string | null,"trip_id"?: string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "expenses_activity_id_trip_id_user_id_fkey"
+      columns: ["activity_id","trip_id","user_id"]
+isOneToOne: false
+      referencedRelation: "activities"
+      referencedColumns: ["id","trip_id","user_id"]
+    },{
+      foreignKeyName: "expenses_lodging_id_trip_id_user_id_fkey"
+      columns: ["lodging_id","trip_id","user_id"]
+isOneToOne: false
+      referencedRelation: "lodgings"
+      referencedColumns: ["id","trip_id","user_id"]
+    },{
+      foreignKeyName: "expenses_transport_id_trip_id_user_id_fkey"
+      columns: ["transport_id","trip_id","user_id"]
+isOneToOne: false
+      referencedRelation: "transports"
+      referencedColumns: ["id","trip_id","user_id"]
+    },{
+      foreignKeyName: "expenses_trip_id_user_id_fkey"
+      columns: ["trip_id","user_id"]
+isOneToOne: false
+      referencedRelation: "trips"
+      referencedColumns: ["id","user_id"]
+    }
+                  ]
+                },"installments": {
+                  Row: {
+                    "amount_cents": number,"created_at": string,"due_date": string,"expense_id": string,"id": string,"number": number,"paid_on": string | null,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount_cents": number,"created_at"?: string,"due_date": string,"expense_id": string,"id"?: string,"number": number,"paid_on"?: string | null,"updated_at"?: string,"user_id"?: string
+                  }
+                  Update: {
+                    "amount_cents"?: number,"created_at"?: string,"due_date"?: string,"expense_id"?: string,"id"?: string,"number"?: number,"paid_on"?: string | null,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "installments_expense_id_user_id_fkey"
+      columns: ["expense_id","user_id"]
+isOneToOne: false
+      referencedRelation: "expenses"
+      referencedColumns: ["id","user_id"]
+    }
+                  ]
                 },"lodgings": {
                   Row: {
                     "address": string,"check_in_at": string,"check_out_at": string,"contact": string,"created_at": string,"free_cancel_until": string | null,"id": string,"name": string,"notes": string,"reservation_code": string,"status": string,"timezone": string,"trip_id": string,"updated_at": string,"user_id": string
@@ -47,14 +125,14 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "created_at": string,"name": string,"updated_at": string,"user_id": string
+                    "created_at": string,"default_currency": string,"default_iof_percent": number,"name": string,"updated_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"name"?: string,"updated_at"?: string,"user_id"?: string
+                    "created_at"?: string,"default_currency"?: string,"default_iof_percent"?: number,"name"?: string,"updated_at"?: string,"user_id"?: string
                   }
                   Update: {
-                    "created_at"?: string,"name"?: string,"updated_at"?: string,"user_id"?: string
+                    "created_at"?: string,"default_currency"?: string,"default_iof_percent"?: number,"name"?: string,"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     
@@ -139,7 +217,13 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "save_trip":
+            "save_category_budgets":
+{ Args: { "p_budgets": Json,"p_trip_id": string }; Returns: undefined
+                           },
+"save_expense":
+{ Args: { "p_expense": Json,"p_first_paid_on"?: string,"p_id"?: string,"p_installments": Json }; Returns: string
+                           },
+"save_trip":
 { Args: { "p_budget_cents": number,"p_destinations": (string)[],"p_end_date": string,"p_id"?: string,"p_name": string,"p_notes": string,"p_purpose": string,"p_start_date": string,"p_status": string,"p_traveler_ids": (string)[] }; Returns: string
                            }
           }

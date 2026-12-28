@@ -28,3 +28,17 @@ export function formatWeekday(iso: string): string {
 export function formatDateTime(local: string): string {
   return `${formatDate(local.slice(0, 10))}, ${local.slice(11, 16)}`;
 }
+
+/** Soma meses mantendo o dia; se o mês não tem o dia, usa o último: 31/01 + 1 mês → 28/02. */
+export function addMonths(iso: string, months: number): string {
+  const [year, month, day] = iso.split("-").map(Number);
+  const lastDay = new Date(Date.UTC(year, month + months, 0)).getUTCDate();
+  return new Date(Date.UTC(year, month - 1 + months, Math.min(day, lastDay))).toISOString().slice(0, 10);
+}
+
+/** "2027-04" → "abril de 2027" */
+export function formatMonth(month: string): string {
+  return new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric", timeZone: "UTC" }).format(
+    new Date(`${month}-01`),
+  );
+}

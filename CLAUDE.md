@@ -9,7 +9,7 @@ Sistema pessoal de viagens. A especificação está em `docs/ESPECIFICACAO.md`; 
 - Uma fase por vez. Ao fim de cada uma: rodar os testes, dizer como verificar e esperar o ok da pessoa.
 - A pessoa não é necessariamente programadora: explicar passo a passo o que ela precisar fazer.
 - Não implementar itens de "Fora do escopo inicial". Publicar na Vercel só com pedido dela.
-- **Situação:** Fases 1 e 2 no ar em https://viagens-rosy.vercel.app; Fase 2 aguardando o ok da pessoa.
+- **Situação:** Fases 1 a 3 no ar em https://viagens-rosy.vercel.app; Fase 3 aguardando o ok da pessoa.
 
 ## Comandos
 
@@ -51,15 +51,22 @@ Na nuvem do Claude Code, inicie o Docker com `dockerd` e baixe as imagens pelo D
 - O filtro de ano inclui viagens que atravessam a virada nos dois anos.
 - O tema fica em cookie e vale por aparelho.
 - O app roda na região `gru1` da Vercel (São Paulo), a mesma do banco. Cada push na `main` publica.
-
 - Status de transporte, hospedagem e atividade: a confirmar, confirmada ou cancelada.
 - Conexão: mesmo localizador, espera menor que 24 h e sem voltar ao ponto de partida (isso é a volta).
 - Hora que não existe (início do horário de verão) é recusada; hora repetida (fim) vale a primeira.
 - Atividade guarda data e hora locais, pois a hora é opcional. Sem hora, aparece no começo do dia.
 - Reserva fora do período da viagem é aceita e sinalizada em Reservas e no Roteiro.
 
+- Reembolso é despesa de valor negativo, que diminui os totais.
+- Despesa e parcelas são gravadas juntas por `save_expense`; o banco recusa soma diferente do total.
+- Mudar valor ou número de parcelas recalcula todas, mantendo as datas de pagamento.
+- Cotação e IOF são `numeric` lidos como texto (`::text`); a conta usa BigInt. Casas de cada moeda em `currencies.ts`.
+- Lançamento rápido (`/lancar`): viagem em andamento, senão a próxima, senão a última; uma parcela, já paga;
+  última cotação da moeda e última forma de pagamento.
+- "Hoje" segue o fuso do aparelho, gravado no cookie `fuso`; use `getToday()`.
+- Gastos de viagem cancelada continuam nos totais, com indicação. Total por ano usa a data da despesa.
+- Excluir uma reserva mantém a despesa ligada a ela.
+
 ### Combinadas para as próximas fases
 
-- Lançamento rápido sem viagem em andamento sugere a próxima, com opção de trocar.
-- Gastos de viagem cancelada continuam nos totais, com indicação. Total por ano usa a data da despesa.
-- Perguntar antes da Fase 3: reembolsos. Antes da Fase 5: cartão de embarque offline.
+- Perguntar antes da Fase 5: cartão de embarque offline.

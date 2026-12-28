@@ -6,6 +6,7 @@ import type { Database } from "@/lib/supabase/types";
 export const PASSWORD = "senha-local-de-teste";
 export const ANA = "ana@teste.local";
 export const BIA = "bia@teste.local";
+export const DAVI = "davi@teste.local";
 export const CLARA = "clara@teste.local";
 
 type Status = { API_URL: string; PUBLISHABLE_KEY: string; SECRET_KEY: string };
@@ -31,7 +32,9 @@ export async function resetUsers(status: Status, emails: string[]) {
   const { data, error } = await admin.auth.admin.listUsers({ perPage: 1000 });
   if (error) throw error;
   for (const user of data.users) {
-    if (emails.includes(user.email ?? "")) await admin.auth.admin.deleteUser(user.id);
+    if (!emails.includes(user.email ?? "")) continue;
+    const deleted = await admin.auth.admin.deleteUser(user.id);
+    if (deleted.error) throw deleted.error;
   }
   for (const email of emails) {
     const created = await admin.auth.admin.createUser({ email, password: PASSWORD, email_confirm: true });

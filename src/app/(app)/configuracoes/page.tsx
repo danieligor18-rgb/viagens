@@ -1,21 +1,23 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { ActionForm, Input, Select, SubmitButton } from "@/components/form";
+import { currencyOptions } from "@/lib/rules/currencies";
+import { formatDecimal } from "@/lib/rules/money";
 import { requireUser } from "@/lib/supabase/server";
 import { isTheme, THEMES } from "@/lib/theme";
 import { saveSettings, signOut } from "./actions";
 
-export const metadata: Metadata = { title: "Configurações" };
+export const metadata: Metadata = { title: "Ajustes" };
 
 export default async function SettingsPage() {
   const { supabase, email } = await requireUser();
-  const { data, error } = await supabase.from("profiles").select("name").maybeSingle();
+  const { data, error } = await supabase.from("profiles").select("name, default_currency, default_iof_percent::text").maybeSingle();
   if (error) throw error;
   const theme = (await cookies()).get("tema")?.value;
 
   return (
     <div className="max-w-2xl space-y-8">
-      <h1 className="text-2xl font-semibold">Configurações</h1>
+      <h1 className="text-2xl font-semibold">Ajustes</h1>
       <ActionForm action={saveSettings} className="space-y-5">
         <Input label="Seu nome" name="name" defaultValue={data?.name} maxLength={100} autoComplete="name" />
         <Select
@@ -24,6 +26,21 @@ export default async function SettingsPage() {
           options={THEMES}
           defaultValue={isTheme(theme) ? theme : "sistema"}
           hint="Vale só para este aparelho."
+        />
+        <Select
+          label="Moeda sugerida"
+          name="currency"
+          options={currencyOptions}
+          defaultValue={data?.default_currency ?? "BRL"}
+          hint="Já vem escolhida em novas despesas."
+        />
+        <Input
+          label="IOF sugerido (%)"
+          name="iof"
+          inputMode="decimal"
+          defaultValue={formatDecimal(data?.default_iof_percent ?? "0")}
+          autoComplete="off"
+          hint="Usado em novas despesas em outra moeda. Confira a alíquota atual com seu banco."
         />
         <SubmitButton>Salvar</SubmitButton>
       </ActionForm>

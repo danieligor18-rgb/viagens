@@ -83,10 +83,10 @@ test("cadastrar, editar, filtrar e excluir; outro usuário não acessa", async (
   await dialog.getByRole("button", { name: "Excluir" }).click();
   await expect(page.getByText("Para onde vamos?")).toBeVisible();
 
-  await page.getByRole("link", { name: "Configurações" }).click();
+  await page.getByRole("link", { name: "Ajustes" }).click();
   await page.getByLabel("Aparência").selectOption("escuro");
   await page.getByRole("button", { name: "Salvar" }).click();
-  await expect(page.getByText("Configurações salvas.")).toBeVisible();
+  await expect(page.getByText("Ajustes salvos.")).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "escuro");
   await expect(page.getByLabel("Aparência")).toHaveValue("escuro");
   await page.screenshot({ path: info.outputPath("escuro.png") });

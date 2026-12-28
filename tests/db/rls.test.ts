@@ -5,7 +5,8 @@ const status = localSupabase();
 const DONA = "dona@rls.local";
 const OUTRA = "outra@rls.local";
 const BOOKINGS = ["transports", "lodgings", "activities"] as const;
-const TABLES = ["profiles", "trips", "travelers", "trip_travelers", ...BOOKINGS] as const;
+const FINANCE = ["expenses", "installments", "category_budgets"] as const;
+const TABLES = ["profiles", "trips", "travelers", "trip_travelers", ...BOOKINGS, ...FINANCE] as const;
 
 const transport = {
   type: "voo",
@@ -26,6 +27,23 @@ const lodging = {
 };
 const activity = { title: "Museu", date: "2027-05-03", timezone: "Europe/Lisbon", status: "confirmada" };
 
+const expense = {
+  description: "Passagem",
+  category: "passagem",
+  date: "2027-01-31",
+  amount_minor: 10000,
+  currency: "BRL",
+  exchange_rate: "1",
+  iof_percent: "0",
+  total_cents: 10000,
+  payment_method: "credito",
+  transport_id: null as string | null,
+  lodging_id: null,
+  activity_id: null,
+  notes: "",
+};
+const total = [{ number: 1, due_date: "2027-01-31", amount_cents: 10000 }];
+
 const trip = {
   p_name: "Lisboa",
   p_destinations: ["Lisboa"],
@@ -41,6 +59,7 @@ let owner: Awaited<ReturnType<typeof clientFor>>;
 let other: Awaited<ReturnType<typeof clientFor>>;
 let tripId: string;
 let travelerId: string;
+let expenseId: string;
 
 beforeAll(async () => {
   await resetUsers(status, [DONA, OUTRA]);
@@ -53,6 +72,13 @@ beforeAll(async () => {
   await owner.client.from("transports").insert({ ...transport, trip_id: tripId }).throwOnError();
   await owner.client.from("lodgings").insert({ ...lodging, trip_id: tripId }).throwOnError();
   await owner.client.from("activities").insert({ ...activity, trip_id: tripId }).throwOnError();
+  const created = await owner.client
+    .rpc("save_expense", { p_expense: { ...expense, trip_id: tripId }, p_installments: total, p_first_paid_on: "2027-01-31" })
+    .throwOnError();
+  expenseId = created.data;
+  await owner.client
+    .rpc("save_category_budgets", { p_trip_id: tripId, p_budgets: [{ category: "passagem", amount_cents: 500 }] })
+    .throwOnError();
 });
 
 describe("isolamento entre usuários", () => {
@@ -97,6 +123,27 @@ describe("isolamento entre usuários", () => {
     expect(created.map((r) => r.error?.code)).toEqual(["23503", "23503", "23503"]);
   });
 
+  it("a outra não mexe no financeiro da dona", async () => {
+    const mine = { ...expense, trip_id: tripId };
+    const insert = await other.client.rpc("save_expense", { p_expense: mine, p_installments: total });
+    expect(insert.error?.code).toBe("23503");
+    const update = await other.client.rpc("save_expense", { p_expense: mine, p_installments: total, p_id: expenseId });
+    expect(update.error?.code).toBe("P0002");
+    const budgets = await other.client.rpc("save_category_budgets", {
+      p_trip_id: tripId,
+      p_budgets: [{ category: "passagem", amount_cents: 1 }],
+    });
+    expect(budgets.error?.code).toBe("23503");
+    const pay = await other.client.from("installments").update({ paid_on: null }).eq("expense_id", expenseId).select();
+    expect(pay.data).toEqual([]);
+    expect((await other.client.from("expenses").delete().eq("id", expenseId).select()).data).toEqual([]);
+    expect((await owner.client.from("category_budgets").select("amount_cents")).data).toEqual([{ amount_cents: 500 }]);
+    for (const fn of ["save_expense", "save_category_budgets"] as const) {
+      const args = { p_expense: mine, p_installments: total, p_trip_id: tripId, p_budgets: [] };
+      expect((await anonClient(status).rpc(fn, args as never)).error, fn).not.toBeNull();
+    }
+  });
+
   it("não aceita cadastro público", async () => {
     const { error } = await anonClient(status).auth.signUp({ email: "x@rls.local", password: "senha-qualquer-123" });
     expect(error?.code).toBe("signup_disabled");
@@ -118,6 +165,61 @@ describe("regras no banco", () => {
     expect(results.map((r) => r.error?.code)).toEqual(["23514", "23514", "23514"]);
   });
 
+  it("a soma das parcelas tem de ser o total, na função e fora dela", async () => {
+    const short = [{ ...total[0], amount_cents: 9999 }];
+    const mine = { ...expense, trip_id: tripId };
+    expect((await owner.client.rpc("save_expense", { p_expense: mine, p_installments: short })).error?.code).toBe("23514");
+    expect((await owner.client.rpc("save_expense", { p_expense: mine, p_installments: [] })).error?.code).toBe("23514");
+    const direct = await owner.client.from("installments").update({ amount_cents: 1 }).eq("expense_id", expenseId);
+    expect(direct.error?.code).toBe("23514");
+    expect((await owner.client.from("installments").delete().eq("expense_id", expenseId)).error?.code).toBe("23514");
+  });
+
+  it("alterar a despesa mantém os pagamentos, e excluir a reserva mantém a despesa", async () => {
+    const parts = [1, 2, 3].map((number) => ({
+      number,
+      due_date: `2027-0${number}-28`,
+      amount_cents: number === 3 ? 3334 : 3333,
+    }));
+    const booking = await owner.client
+      .from("transports").insert({ ...transport, trip_id: tripId }).select("id").single().throwOnError();
+    const p_expense = { ...expense, trip_id: tripId, transport_id: booking.data.id };
+    await owner.client.rpc("save_expense", { p_expense, p_installments: parts, p_id: expenseId }).throwOnError();
+    await owner.client.from("transports").delete().eq("id", booking.data.id).throwOnError();
+    const { data } = await owner.client
+      .from("expenses")
+      .select("transport_id, installments(number, amount_cents, paid_on)")
+      .eq("id", expenseId)
+      .order("number", { referencedTable: "installments" })
+      .single()
+      .throwOnError();
+    expect(data).toEqual({
+      transport_id: null,
+      installments: [
+        { number: 1, amount_cents: 3333, paid_on: "2027-01-31" },
+        { number: 2, amount_cents: 3333, paid_on: null },
+        { number: 3, amount_cents: 3334, paid_on: null },
+      ],
+    });
+  });
+
+  it("guarda a cotação exata e recusa reserva de outra viagem", async () => {
+    const second = await owner.client.rpc("save_trip", { ...trip, p_traveler_ids: [] }).throwOnError();
+    const { data: booking } = await owner.client.from("transports").select("id").eq("trip_id", tripId).limit(1).single().throwOnError();
+    const mine = { ...expense, trip_id: second.data, currency: "USD", exchange_rate: "5.43210987", total_cents: 10000 };
+    const wrong = await owner.client.rpc("save_expense", {
+      p_expense: { ...mine, transport_id: booking.id },
+      p_installments: total,
+    });
+    expect(wrong.error?.code).toBe("23503");
+    const saved = await owner.client.rpc("save_expense", { p_expense: mine, p_installments: total }).throwOnError();
+    const { data } = await owner.client
+      .from("expenses").select("exchange_rate::text").eq("id", saved.data).single().throwOnError();
+    expect(data.exchange_rate).toBe("5.43210987");
+    await owner.client.from("trips").delete().eq("id", second.data).throwOnError();
+    expect((await owner.client.from("installments").select().eq("expense_id", saved.data)).data).toEqual([]);
+  });
+
   it("excluir a viagem apaga as reservas e mantém o viajante", async () => {
     const { data: id } = await owner.client
       .rpc("save_trip", { ...trip, p_name: "Temporária", p_traveler_ids: [travelerId] })
@@ -127,5 +229,11 @@ describe("regras no banco", () => {
     expect((await owner.client.from("activities").select().eq("trip_id", id)).data).toEqual([]);
     expect((await owner.client.from("trip_travelers").select().eq("trip_id", id)).data).toEqual([]);
     expect((await owner.client.from("travelers").select().eq("id", travelerId)).data).toHaveLength(1);
+  });
+
+  it("excluir o usuário apaga tudo o que era dele", async () => {
+    await expect(resetUsers(status, [DONA])).resolves.toBeUndefined();
+    const again = await clientFor(status, DONA);
+    expect((await again.client.from("expenses").select()).data).toEqual([]);
   });
 });

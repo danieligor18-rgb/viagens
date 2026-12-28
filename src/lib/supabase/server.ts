@@ -3,6 +3,7 @@ import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
+import { isTimeZone, toLocal } from "../rules/timezones";
 import { supabaseEnv } from "./env";
 import type { Database } from "./types";
 
@@ -29,4 +30,11 @@ export const requireUser = cache(async () => {
   const { data } = await supabase.auth.getClaims();
   if (!data) redirect("/entrar");
   return { supabase, userId: data.claims.sub, email: data.claims.email ?? "" };
+});
+
+/** Data de hoje (aaaa-mm-dd) no fuso do aparelho, gravado em cookie pelo menu. */
+export const getToday = cache(async () => {
+  const zone = (await cookies()).get("fuso")?.value;
+  const now = new Date().toISOString();
+  return toLocal(now, zone && isTimeZone(zone) ? zone : "America/Sao_Paulo").slice(0, 10);
 });
